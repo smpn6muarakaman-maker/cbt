@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CBT Promax Assessment - SMP Negeri 6 Muara Kaman</title>
+  <title>CBT Promax Assessment</title>
   <!-- PWA Manifest Data URI -->
   <link rel="manifest" href='data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22CBT%20Promax%20Assessment%22%2C%22short_name%22%3A%22CBT%20Promax%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23ffffff%22%2C%22theme_color%22%3A%22%235d7359%22%7D' />
   <!-- Tailwind CSS CDN -->
@@ -262,7 +262,7 @@
   const SUPABASE_URL = "https://hmcwbwitmlacyitcwdbs.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_TE1XQijD61mHvlC5jt5qsQ_FLu6Z-j1";
   const ADMIN_AUTH_EMAIL = "smpn6muarakaman@gmail.com"; // Email Supabase Auth untuk login username: admin
-  
+
   const isSupabaseConfigured = !IS_PREVIEW && /^https?:\/\//i.test(SUPABASE_URL) && SUPABASE_ANON_KEY.length > 10;
   const supabase = isSupabaseConfigured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
@@ -1973,33 +1973,142 @@
       return;
     }
     const zip = new JSZip();
+
+    // Generate contoh gambar PNG Segitiga Siku-Siku ABC via Canvas untuk disematkan ke template .docx
+    let trianglePngBase64 = '';
+    try {
+      const cvs = document.createElement('canvas');
+      cvs.width = 480;
+      cvs.height = 240;
+      const ctx = cvs.getContext('2d');
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, 480, 240);
+      ctx.strokeStyle = '#93c5fd';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(2, 2, 476, 236);
+
+      ctx.fillStyle = '#e0e7ff';
+      ctx.fillRect(2, 2, 476, 36);
+      ctx.fillStyle = '#1e3a8a';
+      ctx.font = 'bold 14px Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText('CONTOH GAMBAR STIMULUS: SEGITIGA SIKU-SIKU ABC', 240, 25);
+
+      ctx.beginPath();
+      ctx.moveTo(150, 65);
+      ctx.lineTo(150, 200);
+      ctx.lineTo(350, 200);
+      ctx.closePath();
+      ctx.fillStyle = '#dcfce7';
+      ctx.fill();
+      ctx.strokeStyle = '#15803d';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.strokeRect(150, 182, 18, 18);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 15px Arial';
+      ctx.fillText('A', 136, 70);
+      ctx.fillText('B', 136, 208);
+      ctx.fillText('C', 364, 208);
+      ctx.fillStyle = '#1d4ed8';
+      ctx.fillText('AB = 6 cm', 98, 138);
+      ctx.fillText('BC = 8 cm', 250, 222);
+      ctx.fillStyle = '#b91c1c';
+      ctx.fillText('AC = ? cm', 275, 120);
+
+      const dataUrl = cvs.toDataURL('image/png');
+      trianglePngBase64 = dataUrl.split(',')[1] || '';
+    } catch (e) {}
+
     zip.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
   <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
   <Default Extension="xml" ContentType="application/xml"/>
+  <Default Extension="png" ContentType="image/png"/>
   <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
 </Types>`);
+
     zip.folder('_rels').file('.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
 </Relationships>`);
+
+    zip.folder('word').folder('_rels').file('document.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  ${trianglePngBase64 ? '<Relationship Id="rIdImg1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image1.png"/>' : ''}
+</Relationships>`);
+
+    if (trianglePngBase64) {
+      zip.folder('word').folder('media').file('image1.png', trianglePngBase64, { base64: true });
+    }
+
     const lines = [
-      'TEMPLATE IMPORT SOAL CBT PROMAX',
-      '1. Contoh soal pilihan ganda?',
-      'A. Pilihan pertama',
-      'B. Pilihan kedua',
-      'C. Pilihan ketiga',
-      'D. Pilihan keempat',
-      'KUNCI: A',
+      'TEMPLATE BANK SOAL CBT PROMAX ASSESSMENT',
+      'Petunjuk: Pertahankan format penomoran soal (1., 2., dst), tag TIPE:, opsi A./B./C./D., dan KUNCI:. Gambar yang disisipkan di bawah soal otomatis ikut terimpor.',
       '',
-      '2. Contoh soal pilihan ganda kedua?',
-      'A. Jawaban A',
-      'B. Jawaban B',
-      'C. Jawaban C',
-      'D. Jawaban D',
-      'KUNCI: B'
+      '1. Kegiatan menyalurkan barang dan jasa dari produsen ke konsumen disebut ....',
+      'TIPE: PILIHAN GANDA',
+      'A. Produksi',
+      'B. Konsumsi',
+      'C. Distribusi',
+      'D. Retribusi',
+      'KUNCI: C',
+      'BOBOT: 10',
+      '',
+      '2. Manakah yang termasuk sumber daya alam yang dapat diperbarui? (Pilih lebih dari satu)',
+      'TIPE: PILIHAN GANDA KOMPLEKS',
+      'A. Hutan dan hasil kayu',
+      'B. Batu bara',
+      'C. Air dan energi surya',
+      'D. Minyak bumi',
+      'KUNCI: A, C',
+      'BOBOT: 15',
+      '',
+      '3. Matahari terbit dari arah barat.',
+      'TIPE: BENAR SALAH',
+      'A. BENAR',
+      'B. SALAH',
+      'KUNCI: SALAH',
+      'BOBOT: 10',
+      '',
+      '4. Jodohkan organel sel berikut dengan fungsinya yang tepat!',
+      'TIPE: MENJODOHKAN',
+      'Mitokondria = Pusat penghasil energi sel',
+      'Ribosom = Tempat sintesis protein',
+      'Kloroplas = Tempat berlangsungnya fotosintesis',
+      'KUNCI: SESUAI PASANGAN',
+      'BOBOT: 20',
+      '',
+      '5. Ibu kota Provinsi Kalimantan Timur saat ini adalah ....',
+      'TIPE: ISIAN SINGKAT',
+      'KUNCI: Samarinda',
+      'BOBOT: 15',
+      '',
+      '6. Jelaskan 3 upaya pelestarian lingkungan hidup di sekitar sekolah!',
+      'TIPE: URAIAN',
+      'KUNCI: Membuang sampah pada tempatnya, menanam pohon, dan menghemat penggunaan air serta listrik.',
+      'BOBOT: 30',
+      '',
+      '7. Perhatikan gambar segitiga siku-siku ABC berikut ini! Jika panjang sisi AB = 6 cm dan panjang sisi BC = 8 cm, berapakah panjang sisi miring AC? (Contoh Soal Bergambar)',
+      'TIPE: PILIHAN GANDA',
+      '__IMAGE_PLACEHOLDER__',
+      'KETERANGAN GAMBAR: Gambar 1. Ilustrasi Segitiga Siku-Siku ABC',
+      'A. 9 cm',
+      'B. 10 cm',
+      'C. 12 cm',
+      'D. 14 cm',
+      'KUNCI: B',
+      'BOBOT: 15'
     ];
-    const bodyXml = lines.map(l => `<w:p><w:r><w:t>${escapeHtml(l)}</w:t></w:r></w:p>`).join('');
+
+    const drawingXml = trianglePngBase64 ? `<w:p><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><wp:extent cx="4200000" cy="2100000"/><wp:docPr id="1" name="Picture 1"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="image1.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg1" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="4200000" cy="2100000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>` : '';
+
+    const bodyXml = lines.map(l => {
+      if (l === '__IMAGE_PLACEHOLDER__') return drawingXml;
+      return `<w:p><w:r><w:t xml:space="preserve">${escapeHtml(l)}</w:t></w:r></w:p>`;
+    }).join('');
+
     zip.folder('word').file('document.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${bodyXml}</w:body></w:document>`);
 
@@ -2007,10 +2116,54 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'Template_Soal_CBT_Promax.docx';
+    a.download = 'Template_Soal_CBT_Promax New.docx';
     a.click();
     URL.revokeObjectURL(url);
-    showToast('Template Word (.docx) berhasil diunduh!');
+    showToast('Template_Soal_CBT_Promax New.docx berhasil diunduh!');
+  }
+
+  function compressDataUrlAsync(dataUrl, maxDim = 720, quality = 0.85) {
+    return new Promise((resolve) => {
+      if (!dataUrl || !dataUrl.startsWith('data:image/')) {
+        resolve('');
+        return;
+      }
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          let out = '';
+          try {
+            out = canvas.toDataURL('image/webp', quality);
+          } catch (e) {}
+          if (!out || !out.startsWith('data:image/webp')) {
+            out = canvas.toDataURL('image/jpeg', quality);
+          }
+          resolve(out);
+        } catch (err) {
+          resolve(dataUrl);
+        }
+      };
+      img.onerror = () => resolve(dataUrl);
+      img.src = dataUrl;
+    });
   }
 
   async function processWordDocxImport(file, mapelId, kelasTargetStr) {
@@ -2018,69 +2171,185 @@
       showToast('Library Mammoth Word belum tersedia.', 'error');
       return;
     }
+
     const arrayBuffer = await file.arrayBuffer();
-    const result = await mammoth.extractRawText({ arrayBuffer });
-    const rawLines = result.value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    // Gunakan convertToHtml agar gambar yang disisipkan di bawah soal otomatis ikut terekstrak
+    const htmlResult = await mammoth.convertToHtml(
+      { arrayBuffer },
+      {
+        convertImage: mammoth.images.imgElement(async (image) => {
+          const b64 = await image.read('base64');
+          const mime = image.contentType || 'image/png';
+          return { src: `data:${mime};base64,${b64}` };
+        })
+      }
+    );
+
+    const container = document.createElement('div');
+    container.innerHTML = htmlResult.value || '';
+
+    const tokens = [];
+    const blockNodes = container.querySelectorAll('p, li, tr');
+    if (blockNodes.length > 0) {
+      blockNodes.forEach(node => {
+        if (node.tagName === 'TR') {
+          const cells = [...node.querySelectorAll('td, th')].map(c => c.textContent.trim()).filter(Boolean);
+          if (cells.length >= 2) {
+            tokens.push({ type: 'text', text: `${cells[0]} = ${cells.slice(1).join(' ')}` });
+          } else if (cells.length === 1) {
+            tokens.push({ type: 'text', text: cells[0] });
+          }
+          node.querySelectorAll('img').forEach(img => {
+            if (img.src) tokens.push({ type: 'img', src: img.src });
+          });
+          return;
+        }
+        const txt = (node.textContent || '').replace(/\u00a0/g, ' ').trim();
+        if (txt) {
+          txt.split(/\r?\n/).forEach(sub => {
+            const cleanSub = sub.trim();
+            if (cleanSub) tokens.push({ type: 'text', text: cleanSub });
+          });
+        }
+        node.querySelectorAll('img').forEach(img => {
+          if (img.src) tokens.push({ type: 'img', src: img.src });
+        });
+      });
+    } else {
+      const rawText = (container.textContent || '').split(/\r?\n/);
+      rawText.forEach(l => {
+        const clean = l.trim();
+        if (clean) tokens.push({ type: 'text', text: clean });
+      });
+    }
 
     const parsedQuestions = [];
     let current = null;
 
-    rawLines.forEach(line => {
+    const finalizeCurrent = () => {
+      if (!current || !current.pertanyaan) return;
+      if (!current.tipe_soal) {
+        if (current.pasangan_json.length > 0) current.tipe_soal = 'MENJODOHKAN';
+        else if (current.kunci_jawaban.includes(',')) current.tipe_soal = 'PILIHAN GANDA KOMPLEKS';
+        else if (current.kunci_jawaban === 'BENAR' || current.kunci_jawaban === 'SALAH') current.tipe_soal = 'BENAR SALAH';
+        else if (!current.opsi_a && !current.opsi_b) current.tipe_soal = 'ISIAN SINGKAT';
+        else current.tipe_soal = 'PILIHAN GANDA';
+      }
+      if (current.tipe_soal === 'MENJODOHKAN') {
+        current.kunci_jawaban = 'SESUAI PASANGAN';
+      } else if (current.tipe_soal === 'BENAR SALAH') {
+        const k = String(current.kunci_jawaban || '').toUpperCase();
+        if (k === 'A' || k === 'BENAR') current.kunci_jawaban = 'BENAR';
+        else if (k === 'B' || k === 'SALAH') current.kunci_jawaban = 'SALAH';
+      }
+      parsedQuestions.push(current);
+    };
+
+    tokens.forEach(tok => {
+      if (tok.type === 'img') {
+        if (current && !current.gambar_url) {
+          current.gambar_url = tok.src;
+        }
+        return;
+      }
+
+      const line = tok.text;
+      // Abaikan judul & petunjuk header template
+      if (/^TEMPLATE BANK SOAL/i.test(line) || /^Petunjuk\s*:/i.test(line)) return;
+
       const qMatch = line.match(/^(\d+)[\.\)]\s*(.+)$/);
+      const tipeMatch = line.match(/^TIPE\s*:\s*(.+)$/i);
       const optMatch = line.match(/^([A-D])[\.\)]\s*(.+)$/i);
-      const keyMatch = line.match(/^KUNCI\s*:\s*([A-D,\s]+)$/i);
+      const keyMatch = line.match(/^KUNCI\s*:\s*(.+)$/i);
+      const bobotMatch = line.match(/^BOBOT\s*:\s*([0-9.,]+)$/i);
+      const ketGambarMatch = line.match(/^KETERANGAN\s+GAMBAR\s*:\s*(.+)$/i);
 
       if (qMatch) {
-        if (current && current.pertanyaan) parsedQuestions.push(current);
+        finalizeCurrent();
         current = {
+          nomor_urut: Number(qMatch[1]) || parsedQuestions.length + 1,
+          tipe_soal: '',
           pertanyaan: qMatch[2].trim(),
+          gambar_url: '',
+          keterangan_gambar: '',
           opsi_a: '',
           opsi_b: '',
           opsi_c: '',
           opsi_d: '',
-          kunci_jawaban: 'A'
+          pasangan_json: [],
+          kunci_jawaban: '',
+          bobot: 10
         };
-      } else if (optMatch && current) {
+      } else if (!current) {
+        return;
+      } else if (tipeMatch) {
+        current.tipe_soal = normalizeTipeSoal(tipeMatch[1]);
+      } else if (ketGambarMatch) {
+        current.keterangan_gambar = ketGambarMatch[1].trim();
+      } else if (keyMatch) {
+        const rawKey = keyMatch[1].trim();
+        const t = current.tipe_soal;
+        if (t === 'ISIAN SINGKAT' || t === 'URAIAN') {
+          current.kunci_jawaban = rawKey;
+        } else {
+          current.kunci_jawaban = rawKey.toUpperCase();
+        }
+      } else if (bobotMatch) {
+        const parsedBobot = parseFloat(bobotMatch[1].replace(',', '.'));
+        if (!Number.isNaN(parsedBobot) && parsedBobot > 0) {
+          current.bobot = Math.round(parsedBobot * 1000) / 1000;
+        }
+      } else if (optMatch) {
         const letter = optMatch[1].toLowerCase();
         current[`opsi_${letter}`] = optMatch[2].trim();
-      } else if (keyMatch && current) {
-        current.kunci_jawaban = keyMatch[1].trim().toUpperCase();
-      } else if (current && !current.opsi_a) {
-        current.pertanyaan += ' ' + line;
+      } else if (current.tipe_soal === 'MENJODOHKAN' && line.includes('=')) {
+        const eqIdx = line.indexOf('=');
+        const kiri = line.slice(0, eqIdx).trim();
+        const kanan = line.slice(eqIdx + 1).trim();
+        if (kiri && kanan) {
+          current.pasangan_json.push({ kiri, kanan });
+        }
+      } else if (!current.opsi_a && !current.kunci_jawaban && current.pasangan_json.length === 0) {
+        current.pertanyaan += '\n' + line;
       }
     });
-    if (current && current.pertanyaan) parsedQuestions.push(current);
+    finalizeCurrent();
 
     if (parsedQuestions.length === 0) {
-      showToast('Tidak ditemukan butir soal berformat standar (1. Soal / A. Opsi / KUNCI: A) di file Word.', 'error');
+      showToast('Tidak ditemukan butir soal berformat Template_Soal_CBT_Promax New.docx.', 'error');
       return;
     }
 
     let startNo = state.db.bank_soal.filter(s => s.mapel_id === mapelId).length + 1;
     for (const q of parsedQuestions) {
-      const isMulti = q.kunci_jawaban.includes(',');
+      const compressedImg = q.gambar_url ? await compressDataUrlAsync(q.gambar_url, 720, 0.85) : '';
+      const finalPertanyaan = q.keterangan_gambar
+        ? `${q.pertanyaan}\n(${q.keterangan_gambar})`
+        : q.pertanyaan;
+
       await dbInsert('bank_soal', {
         mapel_id: mapelId,
         kelas_target: kelasTargetStr,
         nomor_urut: startNo++,
-        tipe_soal: isMulti ? 'PILIHAN GANDA KOMPLEKS' : 'PILIHAN GANDA',
-        pertanyaan: q.pertanyaan,
-        gambar_url: '',
+        tipe_soal: q.tipe_soal,
+        pertanyaan: finalPertanyaan,
+        gambar_url: compressedImg,
         opsi_a: q.opsi_a,
         opsi_b: q.opsi_b,
         opsi_c: q.opsi_c,
         opsi_d: q.opsi_d,
-        pasangan_json: [],
-        kunci_jawaban: q.kunci_jawaban,
-        bobot: 10,
+        pasangan_json: q.pasangan_json,
+        kunci_jawaban: q.kunci_jawaban || (q.tipe_soal === 'MENJODOHKAN' ? 'SESUAI PASANGAN' : 'A'),
+        bobot: q.bobot,
         tingkat: 'Sedang',
         topik: 'Import Word',
         pembahasan: ''
       });
     }
 
+    state.filterSoalMapel = mapelId;
     state.modal = null;
-    showToast(`Berhasil mengimpor ${parsedQuestions.length} butir soal dari Word!`);
+    showToast(`Berhasil mengimpor ${parsedQuestions.length} butir soal (6 tipe asesmen & gambar) dari Word!`);
     render();
   }
 
@@ -2321,12 +2590,77 @@
 
   function renderBankSoalView() {
     const authMapels = getAuthorizedMapels();
-    const mapelCardTones = [
-      'from-emerald-100/85 to-teal-50 border-emerald-300 text-emerald-950',
-      'from-sky-100/85 to-blue-50 border-sky-300 text-sky-950',
-      'from-amber-100/85 to-orange-50 border-amber-300 text-amber-950',
-      'from-violet-100/85 to-purple-50 border-violet-300 text-violet-950',
-      'from-rose-100/85 to-pink-50 border-rose-300 text-rose-950'
+    const mapelCardStyles = [
+      {
+        bg: 'from-emerald-100/95 via-teal-50/95 to-cyan-100/90',
+        border: 'border-emerald-300/90',
+        title: 'text-emerald-950',
+        sub: 'text-emerald-800/90',
+        badge: 'bg-emerald-200/85 text-emerald-950 border-emerald-300',
+        pill: 'bg-white/80 text-emerald-900 border-emerald-200/80',
+        ring: 'ring-emerald-400/80 shadow-emerald-200/60',
+        icon: '🌿'
+      },
+      {
+        bg: 'from-sky-100/95 via-blue-50/95 to-indigo-100/90',
+        border: 'border-sky-300/90',
+        title: 'text-sky-950',
+        sub: 'text-sky-800/90',
+        badge: 'bg-sky-200/85 text-sky-950 border-sky-300',
+        pill: 'bg-white/80 text-sky-900 border-sky-200/80',
+        ring: 'ring-sky-400/80 shadow-sky-200/60',
+        icon: '📘'
+      },
+      {
+        bg: 'from-amber-100/95 via-orange-50/95 to-yellow-100/90',
+        border: 'border-amber-300/90',
+        title: 'text-amber-950',
+        sub: 'text-amber-800/90',
+        badge: 'bg-amber-200/85 text-amber-950 border-amber-300',
+        pill: 'bg-white/80 text-amber-900 border-amber-200/80',
+        ring: 'ring-amber-400/80 shadow-amber-200/60',
+        icon: '☀️'
+      },
+      {
+        bg: 'from-violet-100/95 via-purple-50/95 to-fuchsia-100/90',
+        border: 'border-violet-300/90',
+        title: 'text-violet-950',
+        sub: 'text-violet-800/90',
+        badge: 'bg-violet-200/85 text-violet-950 border-violet-300',
+        pill: 'bg-white/80 text-violet-900 border-violet-200/80',
+        ring: 'ring-violet-400/80 shadow-violet-200/60',
+        icon: '🔮'
+      },
+      {
+        bg: 'from-rose-100/95 via-pink-50/95 to-orange-100/90',
+        border: 'border-rose-300/90',
+        title: 'text-rose-950',
+        sub: 'text-rose-800/90',
+        badge: 'bg-rose-200/85 text-rose-950 border-rose-300',
+        pill: 'bg-white/80 text-rose-900 border-rose-200/80',
+        ring: 'ring-rose-400/80 shadow-rose-200/60',
+        icon: '🌸'
+      },
+      {
+        bg: 'from-teal-100/95 via-emerald-50/95 to-lime-100/90',
+        border: 'border-teal-300/90',
+        title: 'text-teal-950',
+        sub: 'text-teal-800/90',
+        badge: 'bg-teal-200/85 text-teal-950 border-teal-300',
+        pill: 'bg-white/80 text-teal-900 border-teal-200/80',
+        ring: 'ring-teal-400/80 shadow-teal-200/60',
+        icon: '🍃'
+      },
+      {
+        bg: 'from-indigo-100/95 via-sky-50/95 to-cyan-100/90',
+        border: 'border-indigo-300/90',
+        title: 'text-indigo-950',
+        sub: 'text-indigo-800/90',
+        badge: 'bg-indigo-200/85 text-indigo-950 border-indigo-300',
+        pill: 'bg-white/80 text-indigo-900 border-indigo-200/80',
+        ring: 'ring-indigo-400/80 shadow-indigo-200/60',
+        icon: '💠'
+      }
     ];
 
     const selectedMapelObj = state.filterSoalMapel
@@ -2353,27 +2687,93 @@
         <div class="glass-panel rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-sky-50/90 to-emerald-50/90">
           <div>
             <h2 class="text-lg font-extrabold text-slate-900">Bank Butir Soal (6 Tipe Asesmen)</h2>
-            <p class="text-xs text-slate-600">Pilih kartu mata pelajaran di bawah untuk melihat atau menambah butir soal.</p>
+            <p class="text-xs text-slate-600">Pilih kartu mata pelajaran di bawah untuk melihat, mengelola, atau menambah butir soal.</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button id="btn-download-word-tpl" type="button" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-800 text-xs font-extrabold">📄 Template Word</button>
+            <button id="btn-download-word-tpl" type="button" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-800 text-xs font-extrabold">📄 Template Word (New)</button>
             <button id="btn-open-import-word" type="button" class="px-3 py-2 rounded-xl bg-sky-600 text-white text-xs font-extrabold">📥 Import Word (.docx)</button>
             <button id="btn-open-add-soal" type="button" class="px-3.5 py-2 rounded-xl bg-[#4f6d4a] text-white text-xs font-extrabold">+ Tambah Butir Soal</button>
           </div>
         </div>
 
-        <!-- Kartu Toggle Mata Pelajaran Berwarna Pastel -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+        <!-- Kartu Toggle Mata Pelajaran Pastel (Grid 3 Kartu Memanjang Horizontal Per Baris, Anti-Terpotong) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 items-stretch">
           ${authMapels.map((mp, idx) => {
-            const count = state.db.bank_soal.filter(s => s.mapel_id === mp.id).length;
+            const soalMapel = state.db.bank_soal.filter(s => s.mapel_id === mp.id);
             const active = selectedMapelObj?.id === mp.id;
-            const tone = mapelCardTones[idx % mapelCardTones.length];
+            const style = mapelCardStyles[idx % mapelCardStyles.length];
+
+            // Kelompokkan jumlah soal & total bobot berdasarkan target kelas (misal: 7a, 7b | 8a, 8b | 9a, 9b)
+            const groupMap = new Map();
+            soalMapel.forEach(item => {
+              const rawTargets = parseKelasString(item.kelas_target);
+              const normalizedKey = rawTargets.length > 0
+                ? rawTargets.map(k => k.trim()).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).join(', ')
+                : (mp.kelas_ampu || 'Semua Kelas');
+              if (!groupMap.has(normalizedKey)) {
+                groupMap.set(normalizedKey, { kelasLabel: normalizedKey, count: 0, bobot: 0 });
+              }
+              const entry = groupMap.get(normalizedKey);
+              entry.count += 1;
+              entry.bobot += (parseFloat(String(item.bobot ?? 0).replace(',', '.')) || 0);
+            });
+
+            const classGroups = [...groupMap.values()].sort((a, b) =>
+              a.kelasLabel.localeCompare(b.kelasLabel, undefined, { numeric: true })
+            );
+
             return `
               <button type="button" data-select-soal-mapel="${mp.id}"
-                class="p-3.5 rounded-2xl border text-left transition bg-gradient-to-br ${tone} ${active ? 'ring-2 ring-emerald-700 shadow-md scale-[1.01]' : 'opacity-85 hover:opacity-100'}">
-                <div class="text-[11px] font-mono font-bold opacity-75">${escapeHtml(mp.kode_mapel)}</div>
-                <div class="text-sm font-extrabold truncate">${escapeHtml(mp.nama_mapel)}</div>
-                <div class="text-[11px] font-bold mt-1">${count} Butir Soal • Kls ${escapeHtml(mp.kelas_ampu || '-')}</div>
+                class="group relative w-full h-full overflow-hidden p-3.5 rounded-2xl text-left border-2 transition-all duration-200 bg-gradient-to-br ${style.bg} ${style.border} shadow-xs flex flex-col justify-between gap-2.5 ${active ? `ring-4 ${style.ring} shadow-md` : 'opacity-95 hover:opacity-100 hover:shadow-md'}">
+                <div class="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-white/45 blur-md pointer-events-none group-hover:scale-125 transition-transform"></div>
+
+                <!-- Baris Header Horizontal: Ikon, Kode Mapel, Status Terpilih & Nama Mapel -->
+                <div class="relative z-10 flex items-center gap-2.5 w-full">
+                  <div class="w-9 h-9 rounded-xl bg-white/85 border border-black/5 flex items-center justify-center text-base shrink-0 shadow-2xs">
+                    ${active ? '✅' : style.icon}
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center justify-between gap-1.5 mb-0.5">
+                      <span class="px-2 py-0.5 rounded-md border text-[10px] font-mono font-extrabold tracking-wide shrink-0 ${style.badge}">
+                        ${escapeHtml(mp.kode_mapel)}
+                      </span>
+                      ${active ? `<span class="px-2 py-0.5 rounded-md bg-slate-900 text-white text-[9.5px] font-extrabold shrink-0">Terpilih</span>` : ''}
+                    </div>
+                    <div class="text-xs sm:text-sm font-extrabold tracking-tight leading-snug break-words ${style.title}">
+                      ${escapeHtml(mp.nama_mapel)}
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Baris Detail Horizontal Per Kelompok Kelas: Jumlah Soal, Bobot Nilai, & Kelas -->
+                <div class="relative z-10 w-full flex flex-col gap-1.5 text-[11px] font-bold ${style.sub}">
+                  ${classGroups.length === 0 ? `
+                    <div class="w-full px-2.5 py-2 rounded-xl bg-white/90 border border-black/5 flex flex-wrap items-center justify-between gap-1.5 shadow-2xs">
+                      <div class="flex items-center gap-1.5 shrink-0 whitespace-nowrap">
+                        <span class="font-extrabold">Jumlah Soal: 0</span>
+                        <span class="opacity-40">•</span>
+                        <span class="font-extrabold">Bobot: 0</span>
+                      </div>
+                      <span class="px-2 py-0.5 rounded-md border text-[10px] font-extrabold break-words whitespace-normal leading-tight ${style.pill}">
+                        Kelas ${escapeHtml(mp.kelas_ampu || '-')}
+                      </span>
+                    </div>
+                  ` : classGroups.map(grp => {
+                    const cleanBobot = Math.round(grp.bobot * 1000) / 1000;
+                    return `
+                      <div class="w-full px-2.5 py-2 rounded-xl bg-white/90 border border-black/5 flex flex-wrap items-center justify-between gap-1.5 shadow-2xs">
+                        <div class="flex items-center gap-1.5 shrink-0 whitespace-nowrap">
+                          <span class="font-extrabold">Jumlah Soal: ${grp.count}</span>
+                          <span class="opacity-40">•</span>
+                          <span class="font-extrabold">Bobot: ${cleanBobot}</span>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-md border text-[10px] font-extrabold break-words whitespace-normal leading-tight ${style.pill}">
+                          Kelas ${escapeHtml(grp.kelasLabel)}
+                        </span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
               </button>
             `;
           }).join('')}
@@ -3988,6 +4388,9 @@
 
       if (!state.modalSoalDraft) {
         const parsedPasangan = existing ? normalizePasanganJson(existing.pasangan_json) : [];
+        const parsedExistingBobot = existing && existing.bobot !== undefined && existing.bobot !== null
+          ? parseFloat(String(existing.bobot).replace(',', '.'))
+          : 10;
         state.modalSoalDraft = {
           mapel_id: mapelId,
           nomor_urut: existing ? (Number(existing.nomor_urut) || 1) : (state.db.bank_soal.filter(s => s.mapel_id === mapelId).length + 1),
@@ -3999,7 +4402,7 @@
           opsi_d: existing ? String(existing.opsi_d || '') : '',
           pasangan: parsedPasangan.length >= 2 ? parsedPasangan : [{ kiri: '', kanan: '' }, { kiri: '', kanan: '' }, { kiri: '', kanan: '' }],
           kunci_jawaban: existing ? String(existing.kunci_jawaban || '') : 'A',
-          bobot: existing ? (Number(existing.bobot) || 10) : 10,
+          bobot: !Number.isNaN(parsedExistingBobot) && parsedExistingBobot > 0 ? parsedExistingBobot : 10,
           topik: existing ? String(existing.topik || 'Umum') : 'Umum'
         };
       }
@@ -4141,8 +4544,8 @@
                 <input type="number" min="1" name="nomor_urut" value="${d.nomor_urut}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
               </div>
               <div>
-                <label class="block font-bold mb-1">Bobot</label>
-                <input type="number" min="1" name="bobot" value="${d.bobot}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+                <label class="block font-bold mb-1">Bobot (Desimal)</label>
+                <input type="text" inputmode="decimal" name="bobot" value="${d.bobot}" placeholder="Misal: 2.5" required class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
               </div>
             </div>
           </div>
@@ -4190,6 +4593,12 @@
 
       body = `
         <form id="form-import-word" class="space-y-3 text-xs">
+          <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200 text-sky-950 space-y-1">
+            <div class="font-extrabold">Format Mendukung 6 Tipe Asesmen + Gambar Otomatis:</div>
+            <div class="text-[11px] text-sky-900 leading-relaxed">
+              Mendukung tag <strong>TIPE:</strong> (<em>PILIHAN GANDA, PILIHAN GANDA KOMPLEKS, BENAR SALAH, MENJODOHKAN, ISIAN SINGKAT, URAIAN</em>), pasangan <strong>Kiri = Kanan</strong>, <strong>KUNCI:</strong>, <strong>BOBOT:</strong> (desimal), <strong>KETERANGAN GAMBAR:</strong>, serta gambar yang disisipkan langsung di bawah soal.
+            </div>
+          </div>
           <div>
             <label class="block font-bold mb-1">Mata Pelajaran Tujuan</label>
             <select id="import-word-mapel" name="mapel_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
@@ -4208,7 +4617,7 @@
             </div>
           </div>
           <div>
-            <label class="block font-bold mb-1">File Microsoft Word (.docx)</label>
+            <label class="block font-bold mb-1">File Microsoft Word (.docx) — Template_Soal_CBT_Promax New.docx</label>
             <input id="input-word-docx" type="file" accept=".docx" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50" />
           </div>
           <div class="flex justify-end gap-2 pt-2">
@@ -4853,7 +5262,8 @@
       if (!f || !state.modalSoalDraft) return;
       state.modalSoalDraft.mapel_id = f.querySelector('[name="mapel_id"]')?.value || state.modalSoalDraft.mapel_id;
       state.modalSoalDraft.nomor_urut = Number(f.querySelector('[name="nomor_urut"]')?.value) || 1;
-      state.modalSoalDraft.bobot = Number(f.querySelector('[name="bobot"]')?.value) || 10;
+      const rawBobot = parseFloat(String(f.querySelector('[name="bobot"]')?.value || '').trim().replace(',', '.'));
+      state.modalSoalDraft.bobot = !Number.isNaN(rawBobot) && rawBobot > 0 ? Math.round(rawBobot * 1000) / 1000 : 10;
       state.modalSoalDraft.pertanyaan = f.querySelector('[name="pertanyaan"]')?.value || '';
       ['a', 'b', 'c', 'd'].forEach(l => {
         const inp = f.querySelector(`[name="opsi_${l}"]`);
